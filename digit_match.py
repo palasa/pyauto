@@ -149,8 +149,12 @@ def match_location_digit(block: np.ndarray) -> tuple[int, float]:
     return best_digit, best_score
 
 
-def recognize_location(gray: np.ndarray) -> int:
-    """对坐标灰度区域（深底浅字）切分连通块并逐位识别，拼接为整数；识别不到数字时返回 0。"""
+def recognize_location_ex(gray: np.ndarray) -> tuple[int, bool]:
+    """对坐标灰度区域（深底浅字）切分连通块并逐位识别。
+
+    :return: (识别出的整数, 是否识别到有效数字块)；无有效块时返回 (0, False)，
+             供上层区分“真的读到 0”与“画面未刷新/被遮挡导致读取失败”。
+    """
     bw = (gray > 128).astype(np.uint8)
     n, labels, stats, _ = _cv2.connectedComponentsWithStats(bw, 8)
 
@@ -162,8 +166,16 @@ def recognize_location(gray: np.ndarray) -> int:
             blocks.append((int(x), crop))
 
     blocks.sort(key=lambda item: item[0])
+    if not blocks:
+        return 0, False
     digits = [str(match_location_digit(crop)[0]) for _, crop in blocks]
-    return int("".join(digits)) if digits else 0
+    return int("".join(digits)), True
+
+
+def recognize_location(gray: np.ndarray) -> int:
+    """对坐标灰度区域（深底浅字）切分连通块并逐位识别，拼接为整数；识别不到数字时返回 0。"""
+    value, _ = recognize_location_ex(gray)
+    return value
 
 
 def grab_region_gray(hwnd, region) -> np.ndarray:

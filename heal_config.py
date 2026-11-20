@@ -1,6 +1,16 @@
 import os
+from enum import Enum
+
 import coodinates
-from health_color import HealthColor
+
+
+class HealthColor(Enum):
+    """血量/伤情颜色枚举（RGB 元组）。"""
+    GREEN = (0, 207, 31)
+    WHITE = (255, 255, 255)
+    YELLOW = (255, 237, 0)
+    PURPLE = (255, 163, 163)
+    RED = (255, 0, 0)
 
 # ============ 默认运行配置 ============
 CHECK_INTERVAL: int = 20          # 检测是否有人受伤的间隔，单位是秒
@@ -12,7 +22,7 @@ HEAL_STRATEGY = "MAX"
 
 # 启动界面下拉可选项
 DOCTOR_NAME_OPTIONS = ["安侑真", "田小娟", "医生"]
-COLLECTOR_TYPE_OPTIONS = ["矿工", "伐木工", "猎人"]
+COLLECTOR_TYPE_OPTIONS = ["矿工", "伐木", "猎人"]
 # 治疗策略：内部值 -> 界面显示文本（下拉只展示中文，运行时仍按 MAX/AUTO 判断）
 HEAL_STRATEGY_LABELS = {
     "MAX": "最大(烧技能)",
@@ -65,14 +75,19 @@ HEAL_MANA_COST = (
     15, 17, 20, 22, 25, 27, 30, 32, 35, 40
 )
 
-# 等级标记点黑色判定容差（参考黑色 (0,0,1)）
-LEVEL_BLACK_TOLERANCE = 5
+# 治疗等级行存在判定：该等级行的背景色参考值 (84,82,67)，
+# 三通道偏差都在容差内即视为医生拥有该等级；否则该等级不存在。
+LEVEL_EXISTS_COLOR = (84, 82, 67)
+LEVEL_COLOR_TOLERANCE = 8
 
 # 治疗等级列表标题栏模板路径与打开判定相似度下限（CCOEFF_NORMED，越大越相似）
 SKILL_LEVEL_TPL_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "images", "heal_skill_level.png"
 )
-SKILL_LEVEL_MATCH_THRESHOLD = 0.07
+# 滑动匹配取最佳分后，达到该相似度即视为列表已打开
+SKILL_LEVEL_MATCH_THRESHOLD = 0.80
+# 模板匹配允许的横向/纵向错位容差（像素），吸收窗口边框导致的 1~2px 偏移
+SKILL_MATCH_PAD = 2
 
 
 def build_collectors_names(collector_type: str) -> tuple:

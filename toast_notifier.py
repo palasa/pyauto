@@ -8,7 +8,7 @@ from winrt.windows.ui.notifications import ToastNotificationManager, ToastNotifi
 
 
 # veryshort 档通知的自动过期秒数
-_VERY_SHORT_SECONDS = 2
+_VERY_SHORT_SECONDS = 3
 _DEFAULT_APP_ID = "Python"
 
 

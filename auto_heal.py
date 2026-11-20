@@ -1,3 +1,11 @@
+# 0. 自动对进行挖矿/伐木/狩猎的采集人员进行治疗的脚本
+# 1. 按照12345的顺序打开采集者窗口,每位采集人员打开组队，5个采集者需要站在同一个点，并且该点不能有其他人
+# 2. 请将采集人员的窗口平铺，不要遮挡到窗口左上角的健康和标识健康状态的那个点，要根据那个点的颜色读取健康状态
+# 3. 打开医生窗口,医生站在离采集者1格的位置，并且面对采集者
+# 4. 打开医生的技能窗口并点击治疗技能,进入选择治疗等级列表页
+#    （医生的最大治疗等级靠等级行的背景色 (84,82,67) 判断这一级是否存在，与医生站在哪张地图无关）
+# 5. 检测到有人受伤会弹窗提示，此时请停止鼠标操作，把鼠标交给脚本处理，等显示治疗结果页面(成功或失败)后，才可以再次使用鼠标
+
 import schedule
 import threading
 import time
@@ -9,7 +17,7 @@ import coodinates
 import heal_config as config
 from doctor_level import detect_doctor_level
 from get_hp_mp_coordinate import read_hp_mp
-from health_color import HealthColor
+from heal_config import HealthColor
 from log_utils import log
 from mouse_controller import MouseGuard
 from toast_notifier import ToastNotifier
@@ -20,13 +28,6 @@ from window_utils import (
     get_window_rect,
     to_absolute,
 )
-
-# 0. 自动对进行挖矿/伐木/狩猎的采集人员进行治疗的脚本
-# 1. 按照12345的顺序打开采集者窗口,每位采集人员打开组队，5个采集者需要站在同一个点，并且该点不能有其他人
-# 2. 请将采集人员的窗口平铺，不要遮挡到窗口左上角的健康和标识健康状态的那个点，要根据那个点的颜色读取健康状态
-# 3. 打开医生窗口,医生站在离采集者1格的位置，并且面对采集者
-# 4. 打开医生的技能窗口并点击治疗技能,进入选择治疗等级列表页
-# 5. 检测到有人受伤会弹窗提示，此时请停止鼠标操作，把鼠标交给脚本处理，等显示治疗结果页面(成功或失败)后，才可以再次使用鼠标
 
 # ============ 运行配置（默认值取自 heal_config，可由启动界面回填） ============
 check_interval: int = config.CHECK_INTERVAL        # 检测是否有人受伤的间隔，单位是秒
@@ -80,24 +81,29 @@ def choose_skill_level(wound_color, doctor_level: int) -> int:
     return min(target, doctor_level)
 
 
-def _check_mp_available(doctor_hwnd, skill_level) -> bool:
-    """治疗前校验医生蓝量是否足够释放该等级技能。
+class ManaShortage(Exception):
+    """医生蓝量不足以释放本次治疗技能。
 
-    蓝量不足时记录日志、弹窗提示并停止脚本；返回 True 表示可以继续本次治疗。
+    抛这个异常而不是当场弹窗：此时鼠标仍被 MouseGuard 锁定在固定点，弹出对话框用户根本点不到
+    「确定」，等于把鼠标锁死。必须先把锁解开、退出治疗流程，再由界面线程弹提示。
     """
+
+    def __init__(self, current_mp: int, cost: int, skill_level: int):
+        super().__init__(f"当前魔法 {current_mp} 点，{skill_level} 级治疗技能需 {cost} 点")
+        self.current_mp = current_mp
+        self.cost = cost
+        self.skill_level = skill_level
+
+
+def _check_mp_available(doctor_hwnd, skill_level) -> bool:
+    """治疗前校验医生蓝量是否足够释放该等级技能；不足时抛出 ManaShortage。"""
     _, _, current_mp, _ = read_hp_mp(doctor_hwnd)
     cost = config.HEAL_MANA_COST[skill_level - 1]
     if current_mp >= cost:
         return True
 
     log(f"魔法不足：当前 {current_mp} 点，{skill_level} 级治疗技能需 {cost} 点，停止脚本", color="red")
-    messagebox.showerror(
-        "魔法不足",
-        f"当前魔法 {current_mp} 点，{skill_level} 级治疗技能需要 {cost} 点魔法，蓝量不足。\n"
-        "请补充魔法后重新执行脚本。",
-    )
-    _stop_script()
-    return False
+    raise ManaShortage(current_mp, cost, skill_level)
 
 
 def scan_wounded(health_colors):
@@ -189,6 +195,7 @@ def task():
         log("全员状况良好,等待下一轮检查")
         return
 
+    shortage = None
     try:
         pause_job(heal_job)     # 治疗期间暂停定时计时，避免重试耗时影响下一轮
         mouse.lock()            # 治疗开始：锁定鼠标，防止用户误碰拖动
@@ -201,10 +208,26 @@ def task():
             collector_hwnd = collectors_windows[index - 1]
             heal_until_cured(doctor_window, index, collector_hwnd)
         log("本轮治疗完毕，等待下一轮循环判断", color="green")
+    except ManaShortage as exc:
+        shortage = exc
     finally:
-        mouse.unlock()          # 无论成功还是报错，都解锁鼠标
+        mouse.unlock()          # 无论成功还是报错，都先解锁鼠标；蓝量不足的提示要等解锁之后才弹
         if heal_job is not None:
             resume_job(heal_job)    # 治疗结束，从当前时刻重新开始倒计时
+
+    if shortage is not None:
+        _request_mp_shortage_dialog(shortage)
+
+
+def _request_mp_shortage_dialog(shortage: ManaShortage) -> None:
+    """鼠标已解锁后停脚本，并把「魔法不足」的提示交给界面线程弹出。
+
+    治疗跑在后台线程，tk 的 messagebox 只能由界面线程弹出，否则可能卡住不显示。
+    """
+    global _pending_mp_shortage
+    _pending_mp_shortage = shortage
+    _stop_script()          # 先停脚本（内含 mouse.halt()，立刻把鼠标还给用户），再弹提示
+    notifier.warn("魔法不足", f"当前魔法 {shortage.current_mp} 点，{shortage.skill_level} 级技能需 {shortage.cost} 点")
 
 
 # 运行期窗口句柄、定时任务与后台线程状态，由启动界面按钮触发后赋值
@@ -215,6 +238,8 @@ doctor_level: int | None = 10  # 检测到的医生最大治疗等级(1~10)，�
 _running = False
 _stop_event = threading.Event()
 _worker_thread = None
+# 待界面线程弹出的「魔法不足」提示（后台线程不能直接弹 tk 对话框）
+_pending_mp_shortage: ManaShortage | None = None
 
 # 运行时长与治疗统计
 _start_time = None            # 本次运行起点时间戳（time.time()）
@@ -238,11 +263,11 @@ def _read_positive_number(entry, field_name):
 
 
 def _format_duration(seconds):
-    """把秒数格式化为 X小时X分X秒。"""
+    """把秒数格式化为 HH:MM:SS。"""
     seconds = int(max(0, seconds))
     hours, rem = divmod(seconds, 3600)
     minutes, secs = divmod(rem, 60)
-    return f"{hours}小时{minutes}分{secs}秒"
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
 
 def _run_schedule_loop():
@@ -255,13 +280,14 @@ def _run_schedule_loop():
 
 
 def _stop_script():
-    """停止定时任务与后台调度线程。"""
+    """停止定时任务与后台调度线程，并立即把鼠标还给用户（之后不再自动锁定）。"""
     global heal_job, _running, _worker_thread
     global _start_time, _frozen_elapsed
     if _start_time is not None:
         _frozen_elapsed = time.time() - _start_time
         _start_time = None
     _stop_event.set()
+    mouse.halt()        # 会话级解锁：即使后台线程还有排队的点击动作，也不会再把鼠标锁回去
     schedule.clear()
     heal_job = None
     _running = False
@@ -276,6 +302,7 @@ def _on_toggle(btn, interval_entry, doctor_combo,
     global doctor_window, collectors_windows
     global heal_job, _running, _worker_thread, doctor_level
     global _start_time, _frozen_elapsed, heal_attempts, heal_successes
+    global _pending_mp_shortage
 
     # 当前运行中：点击即停止
     if _running:
@@ -340,6 +367,8 @@ def _on_toggle(btn, interval_entry, doctor_combo,
     )
 
     # 启动后台调度线程，界面保持显示，按钮切换为“停止”
+    mouse.resume()          # 允许重新锁定鼠标（上次停止时被 halt 过）
+    _pending_mp_shortage = None
     _stop_event.clear()
     schedule.clear()
     heal_job = schedule.every(check_interval).seconds.do(task)
@@ -359,46 +388,70 @@ def launch_ui():
     root.title("自动治疗配置")
     root.resizable(False, False)
 
+    # 底部状态栏：已运行 | 治疗 | 成功率
+    time_var = tk.StringVar(value="00:00:00")
+    count_var = tk.StringVar(value="0次")
+    rate_var = tk.StringVar(value="0.0%")
+
+    status_frame = tk.Frame(root, bd=0, relief=tk.FLAT)
+    status_frame.pack(side="bottom", fill="x")
+
+    ttk.Label(status_frame, text="已运行：").pack(side="left")
+    ttk.Label(status_frame, textvariable=time_var, padding=(0, 3)).pack(side="left")
+    ttk.Separator(status_frame, orient="vertical").pack(side="left", fill="y", padx=4)
+    ttk.Label(status_frame, text="治疗：").pack(side="left")
+    ttk.Label(status_frame, textvariable=count_var, padding=(0, 3)).pack(side="left")
+    ttk.Separator(status_frame, orient="vertical").pack(side="left", fill="y", padx=4)
+    ttk.Label(status_frame, text="成功率：").pack(side="left")
+    ttk.Label(status_frame, textvariable=rate_var, padding=(0, 3)).pack(side="left")
+
     form = ttk.Frame(root, padding=16)
-    form.grid(sticky="nsew")
+    form.pack(fill="both", expand=True)
+    form.columnconfigure(0, weight=0)
+    form.columnconfigure(1, weight=1)
 
     ttk.Label(form, text="检查间隔(秒)：").grid(row=0, column=0, sticky="w", pady=6)
-    interval_entry = ttk.Entry(form, width=20)
+    interval_entry = ttk.Entry(form, width=18)
     interval_entry.insert(0, str(check_interval))
-    interval_entry.grid(row=0, column=1, pady=6)
+    interval_entry.grid(row=0, column=1, sticky="ew", pady=6)
 
     ttk.Label(form, text="医生名称：").grid(row=1, column=0, sticky="w", pady=6)
     doctor_combo = ttk.Combobox(form, width=18, values=config.DOCTOR_NAME_OPTIONS, state="readonly")
     doctor_combo.set(doctor_name)
-    doctor_combo.grid(row=1, column=1, pady=6)
+    doctor_combo.grid(row=1, column=1, sticky="ew", pady=6)
 
     ttk.Label(form, text="采集者类型：").grid(row=2, column=0, sticky="w", pady=6)
     collector_combo = ttk.Combobox(form, width=18, values=config.COLLECTOR_TYPE_OPTIONS, state="readonly")
     collector_combo.set(collector_type)
-    collector_combo.grid(row=2, column=1, pady=6)
+    collector_combo.grid(row=2, column=1, sticky="ew", pady=6)
 
     ttk.Label(form, text="治疗策略：").grid(row=3, column=0, sticky="w", pady=6)
     strategy_combo = ttk.Combobox(form, width=18, values=config.HEAL_STRATEGY_OPTIONS, state="readonly")
     strategy_combo.set(config.HEAL_STRATEGY_LABELS[heal_strategy])
-    strategy_combo.grid(row=3, column=1, pady=6)
-
-    run_label = ttk.Label(form, text="已运行 0小时0分0秒")
-    run_label.grid(row=4, column=0, columnspan=2, sticky="w", pady=6)
-
-    stat_label = ttk.Label(form, text="已治疗 0 次，成功率 0.0%")
-    stat_label.grid(row=5, column=0, columnspan=2, sticky="w", pady=6)
+    strategy_combo.grid(row=3, column=1, sticky="ew", pady=6)
 
     def _refresh_stats():
+        global _pending_mp_shortage
         if _running and _start_time is not None:
             elapsed = time.time() - _start_time
         else:
             elapsed = _frozen_elapsed
-        run_label.config(text=f"已运行 {_format_duration(elapsed)}")
+        time_var.set(_format_duration(elapsed))
+        count_var.set(f"{heal_attempts}次")
         pct = (heal_successes / heal_attempts * 100) if heal_attempts else 0.0
-        stat_label.config(text=f"已治疗 {heal_attempts} 次，成功率 {pct:.1f}%")
+        rate_var.set(f"{pct:.1f}%")
         # 后台线程因缺蓝等原因停止后，主线程轮询把按钮复位为“开始执行”
         if not _running and start_btn.cget("text") == "停止":
             start_btn.config(text="开始执行")
+        # 魔法不足的提示在界面线程弹（此时鼠标已被解锁，用户能正常点「确定」）
+        if _pending_mp_shortage is not None:
+            shortage = _pending_mp_shortage
+            _pending_mp_shortage = None
+            messagebox.showerror(
+                "魔法不足",
+                f"当前魔法 {shortage.current_mp} 点，{shortage.skill_level} 级治疗技能需要 "
+                f"{shortage.cost} 点魔法，蓝量不足。\n请补充魔法后重新执行脚本。",
+            )
         root.after(1000, _refresh_stats)
 
     start_btn = ttk.Button(
@@ -408,7 +461,7 @@ def launch_ui():
             start_btn, interval_entry, doctor_combo, collector_combo, strategy_combo
         ),
     )
-    start_btn.grid(row=6, column=0, columnspan=2, pady=(12, 0), sticky="ew")
+    start_btn.grid(row=4, column=0, columnspan=2, pady=(12, 0), sticky="ew")
 
     _refresh_stats()
 

@@ -1,0 +1,82 @@
+{
+  "坎村2": {
+    "preset": "3人组1队 × 2队（6窗口）",
+    "names": [
+      "申留真",
+      "李彩领",
+      "宇田川巴",
+      "Lia",
+      "申侑娜",
+      "羽沢つぐみ"
+    ],
+    "mode": "route",
+    "center": [
+      20,
+      31
+    ],
+    "range": 4,
+    "shake": true,
+    "shake_range": 1,
+    "route": [
+      [
+        14,
+        37
+      ],
+      [
+        24,
+        37
+      ]
+    ],
+    "hp_safe": 200,
+    "mp_safe": 60,
+    "skip_settle": true,
+    "skip_every": 10,
+    "skip_times": 7,
+    "teleport": true,
+    "teleport_handle": "auto",
+    "walk_back_plan": "坎村",
+    "discard": false,
+    "discard_first": 10,
+    "discard_interval": 5
+  },
+  "坎村带青叶": {
+    "preset": "3人组1队 × 2队（6窗口）",
+    "names": [
+      "申留真",
+      "李彩领",
+      "青葉モカ",
+      "Lia",
+      "申侑娜",
+      "上原ひまり"
+    ],
+    "mode": "route",
+    "center": [
+      20,
+      31
+    ],
+    "range": 4,
+    "shake": true,
+    "shake_range": 1,
+    "route": [
+      [
+        14,
+        37
+      ],
+      [
+        24,
+        37
+      ]
+    ],
+    "hp_safe": 200,
+    "mp_safe": 60,
+    "skip_settle": true,
+    "skip_every": 10,
+    "skip_times": 7,
+    "teleport": true,
+    "teleport_handle": "auto",
+    "walk_back_plan": "坎村",
+    "discard": false,
+    "discard_first": 10,
+    "discard_interval": 5
+  }
+}

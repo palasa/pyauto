@@ -24,6 +24,7 @@ class MouseGuard:
 
     def __init__(self):
         self._running = False
+        self._halted = False
         self._lock_x = 0
         self._lock_y = 0
         self._thread = None
@@ -38,7 +39,9 @@ class MouseGuard:
             time.sleep(0.01)
 
     def lock(self):
-        """记录当前光标位置并启动回弹锁定线程。"""
+        """记录当前光标位置并启动回弹锁定线程（脚本已 halt 时直接忽略）。"""
+        if self._halted:
+            return
         pt = wintypes.POINT()
         user32.GetCursorPos(ctypes.byref(pt))
         self._lock_x = pt.x
@@ -51,6 +54,19 @@ class MouseGuard:
         """停止回弹锁定线程，并短暂等待线程退出。"""
         self._running = False
         time.sleep(0.05)
+
+    def halt(self):
+        """会话级解锁：停止回弹线程，并让之后的 lock() 一律失效。
+
+        脚本停止后不该再抢鼠标：已经排队的鼠标动作可能还要再跑几秒，
+        这些动作内部会 lock()，只 unlock 一次的话用户又要等它把鼠标还回来。
+        """
+        self._halted = True
+        self.unlock()
+
+    def resume(self):
+        """重新允许锁定（新一轮启动时调用）。"""
+        self._halted = False
 
     def move_to(self, x, y, hold_delay=0.5):
         """解锁后移动到指定绝对坐标，再重新锁定并停留 hold_delay 秒。"""
