@@ -12,12 +12,15 @@ HEAL_LEVEL8 = (140, 313)
 HEAL_LEVEL9 = (140, 330)
 HEAL_LEVEL10 = (140, 347)
 
+
+# 治疗选择角色的位置，吃料理和血瓶也选择该位置
 HEAL_FIRST_PLAYER = (300, 212)
 HEAL_SECOND_PLAYER = (300, 232)
 HEAL_THIRD_PLAYER = (300, 252)
 HEAL_FOURTH_PLAYER = (300, 272)
 HEAL_FIFTH_PLAYER = (300, 292)
 
+# 在选择角色和宠之间选择角色， 治疗，急救，吃料理，血瓶均选择该位置
 WOUND_PLAYER_HIMSELF = (320, 208)
 
 HEALTH_COLOR = (43,73)
@@ -40,6 +43,13 @@ NORTH_ONE = (287, 243)
 NORTH_TWO = (254, 220)
 NORTH_THREE = (221, 197)
 NORTH_FOUR = (188, 174)
+
+# 战斗结束进入结算画面时，结算画面只是一个弹出的透明窗口，占据屏幕中央的位置，此时依然可以通过点击屏幕四周没有被结算画面挡住的部分，直接进入战斗
+# 以下坐标为在结算画面时，分别往东，南，西，北方向移动需要点击的窗口中坐标
+BATTLE_END_HEADING_WEST = (160,385)
+BATTLE_END_HEADING_EAST = (577,74)
+BATTLE_END_HEADING_SOUTH = (481,385)
+BATTLE_END_HEADING_NORTH = (32,100)
 
 
 # 背包 , 格子大小 50x50

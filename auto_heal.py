@@ -13,7 +13,7 @@ import tkinter as tk
 from datetime import datetime, timedelta
 from tkinter import messagebox, ttk
 
-import coodinates
+import coordinates
 import heal_config as config
 from doctor_level import detect_doctor_level
 from get_hp_mp_coordinate import read_hp_mp
@@ -54,13 +54,13 @@ def resume_job(job):
 
 def collect_health_colors(windows):
     """依次读取各采集者窗口血量区域的颜色，返回颜色列表。"""
-    rel_x, rel_y = coodinates.HEALTH_COLOR
+    rel_x, rel_y = coordinates.HEALTH_COLOR
     return [get_window_pixel(hwnd, rel_x, rel_y) for hwnd in windows]
 
 
 def read_health_color(hwnd):
     """读取单个采集者窗口血量区域的颜色。"""
-    rel_x, rel_y = coodinates.HEALTH_COLOR
+    rel_x, rel_y = coordinates.HEALTH_COLOR
     return get_window_pixel(hwnd, rel_x, rel_y)
 
 
@@ -141,7 +141,7 @@ def heal_target(doctor_hwnd, collector_index, skill_level):
     mouse.click(x, y)
 
     # 点击受伤人员名字进行治疗
-    x, y = to_absolute(rect, coodinates.WOUND_PLAYER_HIMSELF)
+    x, y = to_absolute(rect, coordinates.WOUND_PLAYER_HIMSELF)
     mouse.click(x, y)
 
 

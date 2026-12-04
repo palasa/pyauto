@@ -1,13 +1,13 @@
 {
-  "坎村2": {
+  "坎村带美竹兰": {
     "preset": "3人组1队 × 2队（6窗口）",
     "names": [
       "申留真",
       "李彩领",
-      "宇田川巴",
+      "美竹蘭",
       "Lia",
       "申侑娜",
-      "羽沢つぐみ"
+      "虫虫的医生1号"
     ],
     "mode": "route",
     "center": [
@@ -37,16 +37,17 @@
     "walk_back_plan": "坎村",
     "discard": false,
     "discard_first": 10,
-    "discard_interval": 5
+    "discard_interval": 5,
+    "mp_refill": 0
   },
-  "坎村带青叶": {
-    "preset": "3人组1队 × 2队（6窗口）",
+  "莎莲娜海底1层杰村侧": {
+    "preset": "5人组1队（5窗口）",
     "names": [
-      "申留真",
-      "李彩领",
-      "青葉モカ",
-      "Lia",
-      "申侑娜",
+      "戸山香澄",
+      "花園たえ",
+      "牛込りみ",
+      "山吹沙綾",
+      "市ヶ谷有咲",
       "上原ひまり"
     ],
     "mode": "route",
@@ -55,28 +56,188 @@
       31
     ],
     "range": 4,
-    "shake": true,
+    "shake": false,
     "shake_range": 1,
     "route": [
       [
-        14,
-        37
+        15,
+        17
       ],
       [
-        24,
-        37
+        15,
+        27
       ]
     ],
-    "hp_safe": 200,
-    "mp_safe": 60,
+    "hp_safe": 100,
+    "mp_safe": 30,
     "skip_settle": true,
     "skip_every": 10,
-    "skip_times": 7,
-    "teleport": true,
+    "skip_times": 8,
+    "teleport": false,
     "teleport_handle": "auto",
     "walk_back_plan": "坎村",
     "discard": false,
     "discard_first": 10,
-    "discard_interval": 5
+    "discard_interval": 5,
+    "mp_refill": 0
+  },
+  "魔大门口": {
+    "preset": "5人组1队（5窗口）",
+    "names": [
+      "戸山香澄",
+      "花園たえ",
+      "牛込りみ",
+      "山吹沙綾",
+      "市ヶ谷有咲",
+      "上原ひまり"
+    ],
+    "mode": "route",
+    "center": [
+      20,
+      31
+    ],
+    "range": 4,
+    "shake": false,
+    "shake_range": 1,
+    "route": [
+      [
+        81,
+        179
+      ],
+      [
+        81,
+        194
+      ]
+    ],
+    "hp_safe": 100,
+    "mp_safe": 30,
+    "skip_settle": true,
+    "skip_every": 10,
+    "skip_times": 8,
+    "teleport": false,
+    "teleport_handle": "auto",
+    "walk_back_plan": "坎村",
+    "discard": false,
+    "discard_first": 10,
+    "discard_interval": 5,
+    "mp_refill": 0
+  },
+  "美竹兰砍猪": {
+    "preset": "5人组1队（5窗口）",
+    "names": [
+      "美竹蘭",
+      "青葉モカ",
+      "上原ひまり",
+      "宇田川巴",
+      "羽沢つぐみ",
+      "上原ひまり"
+    ],
+    "mode": "route",
+    "center": [
+      20,
+      31
+    ],
+    "range": 4,
+    "shake": false,
+    "shake_range": 1,
+    "route": [
+      [
+        6,
+        19
+      ],
+      [
+        6,
+        4
+      ]
+    ],
+    "hp_safe": 400,
+    "mp_safe": 80,
+    "locate_every": 10,
+    "locate_mode": "wait",
+    "teleport": true,
+    "teleport_handle": "manual",
+    "walk_back_plan": "坎村",
+    "discard": false,
+    "discard_first": 10,
+    "discard_interval": 5,
+    "mp_refill": 0
+  },
+  "魔格布朗山": {
+    "preset": "每人1队 × 5队（5窗口）",
+    "names": [
+      "美竹蘭",
+      "青葉モカ",
+      "上原ひまり",
+      "宇田川巴",
+      "羽沢つぐみ"
+    ],
+    "mode": "center",
+    "center": [
+      39,
+      39
+    ],
+    "range": 3,
+    "shake": false,
+    "shake_range": 1,
+    "route": [],
+    "hp_safe": 200,
+    "mp_safe": 34,
+    "locate_every": 0,
+    "locate_mode": "wait",
+    "route_tolerance": 2,
+    "center_miss_limit": 5,
+    "teleport": false,
+    "teleport_handle": "manual",
+    "walk_back_plan": "坎村",
+    "auto_food": false,
+    "food_holder": "美竹蘭",
+    "auto_potion": false,
+    "potion_holder": "美竹蘭",
+    "discard": true,
+    "discard_mode": "battles",
+    "discard_first": 10,
+    "discard_interval": 5,
+    "discard_battles": 22,
+    "stack_every": 5,
+    "mp_refill": 0
+  },
+  "户山香澄砍猪": {
+    "preset": "5人组1队（5窗口）",
+    "names": [
+      "花園たえ",
+      "戸山香澄",
+      "牛込りみ",
+      "市ヶ谷有咲",
+      "山吹沙綾"
+    ],
+    "mode": "center",
+    "center": [
+      9,
+      14
+    ],
+    "range": 4,
+    "shake": false,
+    "shake_range": 1,
+    "route": [],
+    "hp_safe": 400,
+    "mp_safe": 40,
+    "mp_refill": 175,
+    "locate_every": 0,
+    "locate_mode": "wait",
+    "route_tolerance": 1,
+    "center_miss_limit": 5,
+    "teleport": true,
+    "teleport_handle": "auto",
+    "walk_back_plan": "砍猪",
+    "auto_food": true,
+    "food_holder": "戸山香澄",
+    "auto_potion": true,
+    "potion_holder": "花園たえ",
+    "discard": false,
+    "discard_mode": "timer",
+    "discard_first": 10,
+    "discard_interval": 5,
+    "discard_battles": 20,
+    "stack_every": 0
   }
 }

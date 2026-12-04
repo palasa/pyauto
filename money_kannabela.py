@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 import pyautogui
 
-import coodinates
+import coordinates
 import rectangles
 from digit_match import grab_region_gray
 from get_hp_mp_coordinate import get_location, read_hp_mp
@@ -97,9 +97,9 @@ DROP_INTERVAL = 300
 # 第一轮丢卡的首次延迟：脚本启动后 10 分钟才执行第一次，之后按 DROP_INTERVAL 周期执行
 DROP_FIRST_INTERVAL = 600
 # 垃圾卡 / 空槽模板路径
-SILVER_CARD_TPL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "item_silver_card.png")
-NORMAL_CARD_TPL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "item_normal_card.png")
-NOTHING_TPL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "item_nothing.png")
+SILVER_CARD_TPL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "items", "silver_card.png")
+NORMAL_CARD_TPL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "items", "normal_card.png")
+NOTHING_TPL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images", "items", "nothing.png")
 # 卡片/空槽模板匹配相似度下限（CCOEFF_NORMED，实测：真卡片 0.99、空槽 0.93、宝石 ≤0.50）
 CARD_MATCH_THRESHOLD = 0.70
 NOTHING_MATCH_THRESHOLD = 0.70
@@ -396,14 +396,14 @@ def walk_back_to_center(hwnd, label, stop_event) -> None:
     """
     cx, cy = center_position
     # 方向格点表：偏差方向 -> 对应场景点击点（一格、两格、三格、四格）
-    east_points = (coodinates.EAST_ONE, coodinates.EAST_TWO,
-                   coodinates.EAST_THREE, coodinates.EAST_FOUR)
-    west_points = (coodinates.WEST_ONE, coodinates.WEST_TWO,
-                   coodinates.WEST_TRHEE, coodinates.WEST_FOUR)
-    north_points = (coodinates.NORTH_ONE, coodinates.NORTH_TWO,
-                    coodinates.NORTH_THREE, coodinates.NORTH_FOUR)
-    south_points = (coodinates.SOUTH_ONE, coodinates.SOUTH_TWO,
-                    coodinates.SOUTH_THREE, coodinates.SOUTH_FOUR)
+    east_points = (coordinates.EAST_ONE, coordinates.EAST_TWO,
+                   coordinates.EAST_THREE, coordinates.EAST_FOUR)
+    west_points = (coordinates.WEST_ONE, coordinates.WEST_TWO,
+                   coordinates.WEST_TRHEE, coordinates.WEST_FOUR)
+    north_points = (coordinates.NORTH_ONE, coordinates.NORTH_TWO,
+                    coordinates.NORTH_THREE, coordinates.NORTH_FOUR)
+    south_points = (coordinates.SOUTH_ONE, coordinates.SOUTH_TWO,
+                    coordinates.SOUTH_THREE, coordinates.SOUTH_FOUR)
 
     for _ in range(WALK_MAX_STEPS):
         if stop_event.is_set():
@@ -451,14 +451,14 @@ def walk_back_to_village(hwnd, label, stop_event) -> None:
 
     坐标只在等待画面读取；中途遇敌/出结算则结束本次回村，交回主循环按阶段调度。
     """
-    east_points = (coodinates.EAST_ONE, coodinates.EAST_TWO,
-                   coodinates.EAST_THREE, coodinates.EAST_FOUR)
-    west_points = (coodinates.WEST_ONE, coodinates.WEST_TWO,
-                   coodinates.WEST_TRHEE, coodinates.WEST_FOUR)
-    north_points = (coodinates.NORTH_ONE, coodinates.NORTH_TWO,
-                    coodinates.NORTH_THREE, coodinates.NORTH_FOUR)
-    south_points = (coodinates.SOUTH_ONE, coodinates.SOUTH_TWO,
-                    coodinates.SOUTH_THREE, coodinates.SOUTH_FOUR)
+    east_points = (coordinates.EAST_ONE, coordinates.EAST_TWO,
+                   coordinates.EAST_THREE, coordinates.EAST_FOUR)
+    west_points = (coordinates.WEST_ONE, coordinates.WEST_TWO,
+                   coordinates.WEST_TRHEE, coordinates.WEST_FOUR)
+    north_points = (coordinates.NORTH_ONE, coordinates.NORTH_TWO,
+                    coordinates.NORTH_THREE, coordinates.NORTH_FOUR)
+    south_points = (coordinates.SOUTH_ONE, coordinates.SOUTH_TWO,
+                    coordinates.SOUTH_THREE, coordinates.SOUTH_FOUR)
 
     phase = 1  # 1 对齐东；2 对齐南；3 西行出门
     for _ in range(VILLAGE_WALK_MAX_STEPS):
@@ -577,7 +577,7 @@ class Team:
         if _acquire_scene_lock(self.stop_event, self.label, "点击结算"):
             try:
                 rect = get_window_rect(self.primary_hwnd)
-                abs_x, abs_y = to_absolute(rect, coodinates.CENTER)
+                abs_x, abs_y = to_absolute(rect, coordinates.CENTER)
                 _click(abs_x, abs_y)
             finally:
                 _scene_lock.release()

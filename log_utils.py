@@ -18,7 +18,8 @@ _ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 # 日志目录：优先脚本所在目录下的 ./logs；该目录不可写时回退到临时目录
 _PRIMARY_LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
 _FALLBACK_LOG_DIR = os.path.join(tempfile.gettempdir(), "auto_heal_logs")
-_LOG_SUFFIX = "auto_heal.py.txt"
+# 每天一个日志文件：logs/2026_12_04.txt
+_LOG_SUFFIX = ".txt"
 
 
 class _StdoutTee:
@@ -60,7 +61,7 @@ class _StdoutTee:
         log_dir = self._resolve_log_dir()
         if log_dir is None:
             return
-        path = os.path.join(log_dir, f"{today}_{_LOG_SUFFIX}")
+        path = os.path.join(log_dir, f"{today}{_LOG_SUFFIX}")
         self._file = open(path, "a", encoding="utf-8")
         self._date = today
 

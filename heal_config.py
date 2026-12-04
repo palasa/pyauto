@@ -1,7 +1,7 @@
 import os
 from enum import Enum
 
-import coodinates
+import coordinates
 
 
 class HealthColor(Enum):
@@ -33,25 +33,25 @@ HEAL_STRATEGY_OPTIONS = list(HEAL_STRATEGY_LABELS.values())
 
 # 被治疗者序号(1~5) -> 医生窗口内相对坐标
 HEAL_PLAYER_POSITIONS = (
-    coodinates.HEAL_FIRST_PLAYER,
-    coodinates.HEAL_SECOND_PLAYER,
-    coodinates.HEAL_THIRD_PLAYER,
-    coodinates.HEAL_FOURTH_PLAYER,
-    coodinates.HEAL_FIFTH_PLAYER,
+    coordinates.HEAL_FIRST_PLAYER,
+    coordinates.HEAL_SECOND_PLAYER,
+    coordinates.HEAL_THIRD_PLAYER,
+    coordinates.HEAL_FOURTH_PLAYER,
+    coordinates.HEAL_FIFTH_PLAYER,
 )
 
 # 治疗技能等级标记点（从上到下 1~10 级）
 HEAL_LEVEL_POSITIONS = (
-    coodinates.HEAL_LEVEL1,
-    coodinates.HEAL_LEVEL2,
-    coodinates.HEAL_LEVEL3,
-    coodinates.HEAL_LEVEL4,
-    coodinates.HEAL_LEVEL5,
-    coodinates.HEAL_LEVEL6,
-    coodinates.HEAL_LEVEL7,
-    coodinates.HEAL_LEVEL8,
-    coodinates.HEAL_LEVEL9,
-    coodinates.HEAL_LEVEL10,
+    coordinates.HEAL_LEVEL1,
+    coordinates.HEAL_LEVEL2,
+    coordinates.HEAL_LEVEL3,
+    coordinates.HEAL_LEVEL4,
+    coordinates.HEAL_LEVEL5,
+    coordinates.HEAL_LEVEL6,
+    coordinates.HEAL_LEVEL7,
+    coordinates.HEAL_LEVEL8,
+    coordinates.HEAL_LEVEL9,
+    coordinates.HEAL_LEVEL10,
 )
 
 # 伤情颜色 -> 中文标签
